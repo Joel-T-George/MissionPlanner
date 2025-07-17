@@ -30,14 +30,19 @@
         {
             this.cmb_detectedstreams = new System.Windows.Forms.ComboBox();
             this.but_launch = new MissionPlanner.Controls.MyButton();
+            this.but_tcp_launch = new MissionPlanner.Controls.MyButton();
+            this.txt_ip_tcp = new System.Windows.Forms.TextBox();
+            this.txt_ip_tcp_port = new System.Windows.Forms.TextBox();
             this.txt_gstreamraw = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // cmb_detectedstreams
             // 
-            this.cmb_detectedstreams.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.cmb_detectedstreams.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.cmb_detectedstreams.FormattingEnabled = true;
             this.cmb_detectedstreams.Location = new System.Drawing.Point(115, 6);
@@ -49,7 +54,7 @@
             // but_launch
             // 
             this.but_launch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.but_launch.Location = new System.Drawing.Point(343, 59);
+            this.but_launch.Location = new System.Drawing.Point(343, 85);
             this.but_launch.Name = "but_launch";
             this.but_launch.Size = new System.Drawing.Size(75, 21);
             this.but_launch.TabIndex = 1;
@@ -57,15 +62,43 @@
             this.but_launch.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
             this.but_launch.UseVisualStyleBackColor = true;
             this.but_launch.Click += new System.EventHandler(this.but_launch_Click);
+
+            this.but_tcp_launch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.but_tcp_launch.Location = new System.Drawing.Point(260, 85);
+            this.but_tcp_launch.Name = "but_tcp_launch";
+            this.but_tcp_launch.Size = new System.Drawing.Size(75, 21);
+            this.but_tcp_launch.TabIndex = 1;
+            this.but_tcp_launch.Text = "TCP Connect";
+            this.but_tcp_launch.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
+            this.but_tcp_launch.UseVisualStyleBackColor = true;
+            this.but_tcp_launch.Click += new System.EventHandler(this.but_tcp_launch_Click);
+            // 
             // 
             // txt_gstreamraw
             // 
-            this.txt_gstreamraw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.txt_gstreamraw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.txt_gstreamraw.Location = new System.Drawing.Point(115, 33);
+            this.txt_gstreamraw.Location = new System.Drawing.Point(115, 39);
             this.txt_gstreamraw.Name = "txt_gstreamraw";
             this.txt_gstreamraw.Size = new System.Drawing.Size(303, 20);
             this.txt_gstreamraw.TabIndex = 2;
+
+            // 
+            // txt_ip_tcp connect
+            // 
+            this.txt_ip_tcp.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txt_ip_tcp.Location = new System.Drawing.Point(95, 62);
+            this.txt_ip_tcp.Name = "txt_ip_tcp";
+            this.txt_ip_tcp.Size = new System.Drawing.Size(185, 20);
+            this.txt_ip_tcp.TabIndex = 2;
+
+            this.txt_ip_tcp_port.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txt_ip_tcp_port.Location = new System.Drawing.Point(310, 62);
+            this.txt_ip_tcp_port.Name = "txt_ip_tcp_port";
+            this.txt_ip_tcp_port.Size = new System.Drawing.Size(110, 20);
+            this.txt_ip_tcp_port.TabIndex = 2;
             // 
             // label1
             // 
@@ -79,21 +112,42 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(12, 36);
+            this.label2.Location = new System.Drawing.Point(12, 39);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(97, 13);
             this.label2.TabIndex = 4;
             this.label2.Text = "GStreamer Pipeline";
+
+
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(12, 62);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(70, 13);
+            this.label3.TabIndex = 4;
+            this.label3.Text = "Host Address";
+
+
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(284, 62);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(27, 13);
+            this.label4.TabIndex = 2;
+            this.label4.Text = "Port";
             // 
             // VideoStreamSelector
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(430, 93);
+            // this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            // this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(450, 115);
+            this.Controls.Add(this.txt_ip_tcp_port);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.txt_gstreamraw);
+            this.Controls.Add(this.txt_ip_tcp);
             this.Controls.Add(this.but_launch);
+            this.Controls.Add(this.but_tcp_launch);
             this.Controls.Add(this.cmb_detectedstreams);
             this.Name = "VideoStreamSelector";
             this.Text = "VideoStreamSelector";
@@ -106,8 +160,17 @@
 
         private System.Windows.Forms.ComboBox cmb_detectedstreams;
         private MyButton but_launch;
+        private MyButton but_tcp_launch;
+
         private System.Windows.Forms.TextBox txt_gstreamraw;
+
+        private System.Windows.Forms.TextBox txt_ip_tcp;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label3;
+
+        private System.Windows.Forms.Label label4;
+
+        private System.Windows.Forms.TextBox txt_ip_tcp_port;
     }
 }

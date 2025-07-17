@@ -162,7 +162,7 @@ namespace AltitudeAngelWings
 
         public string FlightPlanName
         {
-            get => Get(nameof(FlightPlanName), "Mission Planner", s => s);
+            get => Get(nameof(FlightPlanName), "Xagrotor Planner", s => s);
             set => Set(nameof(FlightPlanName), value);
         }
 

@@ -53,6 +53,17 @@ namespace MissionPlanner.Maps
         float target = -1;
         int which = 0;
 
+         // ✅ NEW: Fields for camera view support
+        private float cameraFOV;
+        private float cameraRange;
+        private bool showCameraView;
+
+        // ✅ (Optional) Properties
+        public float CameraFOV { get => cameraFOV; set => cameraFOV = value; }
+        public float CameraRange { get => cameraRange; set => cameraRange = value; }
+        public bool ShowCameraView { get => showCameraView; set => showCameraView = value; }
+
+
         public GMapMarkerPlane(int which, PointLatLng p, float heading, float cog, float nav_bearing, float target,
             float radius)
             : base(p)
@@ -64,6 +75,9 @@ namespace MissionPlanner.Maps
             this.radius = radius;
             this.which = which;
             Size = icon.Size;
+            this.cameraFOV = 60; // in degrees
+            this.cameraRange = 100; // in meters (how far the triangle should extend)
+            this.showCameraView = true; // toggle for enabling/disabling
         }
 
         public float Cog { get => cog; set => cog = value; }
@@ -74,7 +88,7 @@ namespace MissionPlanner.Maps
 
         public override void OnRender(IGraphics g)
         {
-            if(IsHidden)
+            if (IsHidden)
             {
                 return;
             }
@@ -89,8 +103,8 @@ namespace MissionPlanner.Maps
             {
                 if (DisplayHeading)
                     g.DrawLine(new Pen(Color.Red, 2), 0.0f, 0.0f,
-                        (float) Math.Cos((heading - 90) * MathHelper.deg2rad) * length,
-                        (float) Math.Sin((heading - 90) * MathHelper.deg2rad) * length);
+                        (float)Math.Cos((heading - 90) * MathHelper.deg2rad) * length,
+                        (float)Math.Sin((heading - 90) * MathHelper.deg2rad) * length);
             }
             catch
             {
@@ -98,16 +112,16 @@ namespace MissionPlanner.Maps
 
             if (DisplayNavBearing)
                 g.DrawLine(new Pen(Color.Green, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
+                    (float)Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length,
+                    (float)Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
             if (DisplayCOG)
                 g.DrawLine(new Pen(Color.Black, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((cog - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((cog - 90) * MathHelper.deg2rad) * length);
+                    (float)Math.Cos((cog - 90) * MathHelper.deg2rad) * length,
+                    (float)Math.Sin((cog - 90) * MathHelper.deg2rad) * length);
             if (DisplayTarget)
                 g.DrawLine(new Pen(Color.Orange, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((target - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((target - 90) * MathHelper.deg2rad) * length);
+                    (float)Math.Cos((target - 90) * MathHelper.deg2rad) * length,
+                    (float)Math.Sin((target - 90) * MathHelper.deg2rad) * length);
             // anti NaN
             try
             {
@@ -120,17 +134,17 @@ namespace MissionPlanner.Maps
                              Overlay.Control.FromLocalToLatLng(Overlay.Control.Width, 0)) * 1000.0);
                     double m2pixelwidth = Overlay.Control.Width / width;
 
-                    float alpha = (float) (((desired_lead_dist * (float) m2pixelwidth) / radius) * MathHelper.rad2deg);
+                    float alpha = (float)(((desired_lead_dist * (float)m2pixelwidth) / radius) * MathHelper.rad2deg);
 
-                    var scaledradius = radius * (float) m2pixelwidth;
+                    var scaledradius = radius * (float)m2pixelwidth;
 
                     if (radius < -1 && alpha < -1)
                     {
                         // fixme 
 
-                        float p1 = (float) Math.Cos((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p1 = (float)Math.Cos((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        float p2 = (float) Math.Sin((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p2 = (float)Math.Sin((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
                         g.DrawArc(new Pen(Color.HotPink, 2), p1, p2, Math.Abs(scaledradius) * 2,
                             Math.Abs(scaledradius) * 2, cog, alpha);
@@ -140,9 +154,9 @@ namespace MissionPlanner.Maps
                     {
                         // correct
 
-                        float p1 = (float) Math.Cos((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p1 = (float)Math.Cos((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        float p2 = (float) Math.Sin((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p2 = (float)Math.Sin((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
                         g.DrawArc(new Pen(Color.HotPink, 2), -p1, -p2, scaledradius * 2, scaledradius * 2, cog - 180,
                             alpha);
@@ -153,13 +167,6 @@ namespace MissionPlanner.Maps
             {
             }
 
-            try
-            {
-                g.RotateTransform(heading);
-            }
-            catch
-            {
-            }
 
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             // the shadow
@@ -186,14 +193,74 @@ namespace MissionPlanner.Maps
             if (which % 7 == 6)
                 color = Color.Pink;
 
-            if(IsTransparent)
+            if (IsTransparent)
             {
                 color = Color.FromArgb(100, color);
             }
 
+            if (this.showCameraView)
+            {
+                try
+                {
+                    // Convert range in meters to pixels
+                    double width = Overlay.Control.MapProvider.Projection.GetDistance(
+                        Overlay.Control.FromLocalToLatLng(0, 0),
+                        Overlay.Control.FromLocalToLatLng(Overlay.Control.Width, 0)) * 1000.0;
+
+                    double m2pix = Overlay.Control.Width / width;
+
+                    float rangePix = (float)(cameraRange * m2pix);
+
+                    float fovRad = (float)(MathHelper.deg2rad * cameraFOV);
+                    float halfFOV = fovRad / 2.0f;
+
+                    // Forward direction (camera yaw assumed to be same as UAV heading)
+                    float headingRad = (float)(MathHelper.deg2rad * (heading - 90));
+
+
+                    // Calculate 3 points: center and left/right of FOV
+                    PointF p0 = new PointF(0, 0); // UAV center
+                    PointF p1 = new PointF(
+                        (float)(Math.Cos(headingRad - halfFOV) * rangePix),
+                        (float)(Math.Sin(headingRad - halfFOV) * rangePix)
+                    );
+                    PointF p2 = new PointF(
+                        (float)(Math.Cos(headingRad + halfFOV) * rangePix),
+                        (float)(Math.Sin(headingRad + halfFOV) * rangePix)
+                    );
+
+                    PointF[] triangle = new PointF[] { p0, p1, p2 };
+
+                    // Fill polygon with semi-transparent brush
+                    using (SolidBrush brush = new SolidBrush(Color.FromArgb(80, Color.Blue)))
+                    {
+                        g.FillPolygon(brush, triangle);
+                    }
+
+                    // Optional: outline
+                    using (Pen pen = new Pen(Color.Blue, 1))
+                    {
+                        g.DrawPolygon(pen, triangle);
+                    }
+                }
+                catch
+                {
+                    // handle drawing errors silently
+                }
+            }
+
+
             g.FillPolygon(new SolidBrush(color), plane);
 
             g.Transform = temp;
+            
+            try
+            {
+                g.RotateTransform(heading);
+            }
+            catch
+            {
+            }
         }
     }
 }

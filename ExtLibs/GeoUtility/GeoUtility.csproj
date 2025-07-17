@@ -13,4 +13,7 @@
     <Compile Remove="GeoSystem\MapService\Images.cs" />
     <Compile Remove="Properties\AssemblyInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="2.88.8" />
+  </ItemGroup>
 </Project>

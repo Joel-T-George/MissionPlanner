@@ -21,6 +21,158 @@ using MissionPlanner.ArduPilot.Mavlink;
 using GMap.NET.WindowsForms;
 using MouseEventArgs = System.Windows.Forms.MouseEventArgs;
 using System.Linq;
+using System;
+using System.Net.Sockets;
+
+using System;
+using System.Net.Sockets;
+
+using System;
+using System.Net.Sockets;
+
+public class ViewProGimbal
+{
+    private static TcpClient _client;
+    private static NetworkStream _stream;
+
+    private static string _ip;
+    private static int _port;
+
+    public static bool Connect(string ip, int port)
+    {
+        _ip = ip;
+        _port = port;
+
+        
+           
+
+        try
+        {
+            _client = new TcpClient();
+            _client.Connect(_ip, _port);
+            _stream = _client.GetStream();
+            Console.WriteLine($"[ViewPro] Connected to {_ip}:{_port}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ViewPro] TCP connection error: {ex.Message}");
+            return false;
+        }
+            
+        
+
+        
+    }
+
+    public static void Disconnect()
+    {
+        try
+        {
+            _stream?.Close();
+            _client?.Close();
+            Console.WriteLine("[ViewPro] Disconnected");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ViewPro] Disconnect error: {ex.Message}");
+        }
+    }
+
+    public static bool IsConnected => _client != null && _client.Connected;
+
+    public static void SendTrackingCommand(short tx, short ty)
+    {
+        if (!IsConnected || _stream == null)
+        {
+            Console.WriteLine("[ViewPro] Not connected.");
+            return;
+        }
+
+        byte[] serialCommand = BuildTrackingCommand(tx, ty);
+        byte[] tcpPacket = WrapWithTcpHeader(serialCommand);
+
+        try
+        {
+            _stream.Write(tcpPacket, 0, tcpPacket.Length);
+            Console.WriteLine($"[ViewPro] Sent: {BitConverter.ToString(tcpPacket)}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ViewPro] Send error: {ex.Message}");
+        }
+    }
+
+    public static byte[] BuildTrackingCommand(short tx, short ty)
+    {
+        byte[] header = new byte[]
+        {
+            0x55, 0xAA, 0xDC, 0x0D, // Header + length
+            0x31,                   // Command ID
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x0A
+        };
+
+        byte[] xBytes = BitConverter.GetBytes(tx);
+        byte[] yBytes = BitConverter.GetBytes(ty);
+        if (BitConverter.IsLittleEndian)
+        {
+            Array.Reverse(xBytes);
+            Array.Reverse(yBytes);
+        }
+
+        byte[] data = new byte[header.Length + 4];
+        Buffer.BlockCopy(header, 0, data, 0, header.Length);
+        Buffer.BlockCopy(xBytes, 0, data, header.Length, 2);
+        Buffer.BlockCopy(yBytes, 0, data, header.Length + 2, 2);
+
+        byte checksum = CalculateViewLinkChecksum(data);
+
+        byte[] finalPacket = new byte[data.Length + 1];
+        Buffer.BlockCopy(data, 0, finalPacket, 0, data.Length);
+        finalPacket[finalPacket.Length - 1] = checksum;
+
+        return finalPacket;
+    }
+
+    private static byte CalculateViewLinkChecksum(byte[] buffer)
+    {
+        byte length = buffer[3];
+        byte checksum = length;
+        for (int i = 0; i < length - 2; i++)
+        {
+            checksum ^= buffer[4 + i];
+        }
+        return checksum;
+    }
+
+    public static byte[] WrapWithTcpHeader(byte[] payload)
+    {
+        byte[] tcpHeader = new byte[] { 0xEB, 0x90, (byte)payload.Length };
+
+        int sum = 0;
+        foreach (byte b in payload)
+            sum += b;
+
+        byte tcpChecksum = (byte)(sum % 256);
+
+        byte[] tcpPacket = new byte[tcpHeader.Length + payload.Length + 1];
+        Buffer.BlockCopy(tcpHeader, 0, tcpPacket, 0, tcpHeader.Length);
+        Buffer.BlockCopy(payload, 0, tcpPacket, tcpHeader.Length, payload.Length);
+        tcpPacket[tcpPacket.Length - 1] = tcpChecksum;
+
+        return tcpPacket;
+    }
+
+    public static void HandleMouseClickAndSend(double mouseX, double mouseY, int frameWidth, int frameHeight)
+    {
+        short tx = (short)(mouseX*(frameWidth / 2));
+        short ty = (short)(mouseY*(frameHeight / 2));
+
+        Console.WriteLine($"[ViewPro] Tracking X: {tx}, Y: {ty}");
+        SendTrackingCommand(tx, ty);
+    }
+}
+
 
 namespace MissionPlanner.Controls
 {
@@ -231,7 +383,7 @@ namespace MissionPlanner.Controls
                     PixelFormat.Format32bppPArgb,
                     image.LockBits(Rectangle.Empty, null, SKColorType.Bgra8888).Scan0
                 );
-                
+
                 // Overlay tracking info
                 var tracking_status = selectedCamera?.CameraTrackingImageStatus ?? new mavlink_camera_tracking_image_status_t();
                 if (dragStartPoint.HasValue && dragEndPoint.HasValue)
@@ -329,6 +481,15 @@ namespace MissionPlanner.Controls
             if (form.ShowDialog() == DialogResult.OK)
             {
                 _stream.Start(form.gstreamer_pipeline);
+
+
+
+            }
+            else if (form.ShowDialog() == DialogResult.Yes)
+            {
+                string gimbalIp = form.ip_tcp;
+                int gimbalPort = form.ip_tcp_port; // Or whatever port is open for tracking
+                ViewProGimbal.Connect(gimbalIp, gimbalPort);
             }
         }
 
@@ -337,7 +498,7 @@ namespace MissionPlanner.Controls
             // Don't hog the keyboard when this control doesn't have focus
             if (!(Parent?.ContainsFocus ?? false))
             {
-                if(heldKeys.Count > 0)
+                if (heldKeys.Count > 0)
                 {
                     heldKeys.Clear();
                     HandleHeldKeys();
@@ -434,6 +595,7 @@ namespace MissionPlanner.Controls
                 previousYawRate = yaw;
                 selectedGimbalManager?.SetRatesCommandAsync(pitch, yaw, yaw_lock, selectedGimbalID);
                 Console.WriteLine($"Pitch: {pitch}, Yaw: {yaw}");
+
             }
 
             float zoom = 0;
@@ -506,14 +668,14 @@ namespace MissionPlanner.Controls
 
         private void TakePicture()
         {
-                Console.WriteLine("Take picture");
-                selectedCamera?.TakeSinglePictureAsync();
+            Console.WriteLine("Take picture");
+            selectedCamera?.TakeSinglePictureAsync();
         }
 
         private void SetRecording(bool start)
         {
             isRecording = start;
-            if(start)
+            if (start)
             {
                 Console.WriteLine("Start recording");
                 selectedCamera?.StartRecordingAsync();
@@ -558,20 +720,20 @@ namespace MissionPlanner.Controls
             var loc = MainV2.comPort?.MAV?.cs.HomeLocation;
             selectedGimbalManager?.SetROILocationAsync(loc.Lat, loc.Lng, loc.Alt, frame: MAV_FRAME.GLOBAL);
         }
-    
+
         private DateTime lastMouseMove = DateTime.MinValue;
         private (double x, double y)? dragStartPoint = null;
         private (double x, double y)? dragEndPoint = null;
         private void VideoBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if(DateTime.Now > lastMouseMove.AddMilliseconds(100))
+            if (DateTime.Now > lastMouseMove.AddMilliseconds(100))
             {
                 lastMouseMove = DateTime.Now;
                 mouseMapMarker.Clear();
 
 
                 var point = getMousePosition(e.X, e.Y);
-                if(!point.HasValue) { return; }
+                if (!point.HasValue) { return; }
                 var latlon = selectedCamera?.CalculateImagePointLocation(point.Value.x, point.Value.y);
                 if (latlon != null)
                 {
@@ -586,7 +748,7 @@ namespace MissionPlanner.Controls
 
             if ((Control.ModifierKeys, e.Button) == preferences.TrackObjectUnderMouse)
             {
-                if(dragStartPoint == null)
+                if (dragStartPoint == null)
                 {
                     dragStartPoint = getMousePosition(e.X, e.Y);
                 }
@@ -613,10 +775,23 @@ namespace MissionPlanner.Controls
 
             MouseEventArgs me = (MouseEventArgs)e;
             var point = getMousePosition(me.X, me.Y);
+            Console.WriteLine($"raw X : {me.X} , y: {me.Y}");
             if (!point.HasValue)
             {
                 return;
             }
+            Console.WriteLine($" calculated X : {point.Value.x} , y: {point.Value.y}");
+
+            int frameWidth = 1920;
+            int frameHeight = 1080;
+
+            // Gimbal IP and port
+            string gimbalIp = "192.168.6.119";
+            int gimbalPort = 2000; // Or whatever port is open for tracking
+            
+
+            ViewProGimbal.HandleMouseClickAndSend(point.Value.x, point.Value.y, frameWidth, frameHeight);
+
 
             // Check the key/button combination to determine the action
             if ((Control.ModifierKeys, me.Button) == preferences.MoveCameraToMouseLocation)
@@ -636,7 +811,7 @@ namespace MissionPlanner.Controls
                 Console.WriteLine("New: {0:0.0} {1:0.0} {2:0.0}", q.get_euler_yaw() * MathHelper.rad2deg, q.get_euler_pitch() * MathHelper.rad2deg, q.get_euler_roll() * MathHelper.rad2deg);
 
                 selectedGimbalManager?.SetAttitudeAsync(q, yaw_lock, selectedGimbalID);
-               
+
             }
             else if ((Control.ModifierKeys, me.Button) == preferences.MoveCameraPOIToMouseLocation)
             {

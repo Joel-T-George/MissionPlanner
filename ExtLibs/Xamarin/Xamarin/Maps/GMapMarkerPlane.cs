@@ -36,6 +36,15 @@ namespace MissionPlanner.Maps
             this.radius = radius;
             this.which = which;
             Size = icon.Size;
+            this.cameraFOV = 60; // in degrees
+            this.cameraRange = 100; // in meters (how far the triangle should extend)
+            this.showCameraView = true; // toggle for enabling/disabling
+        }
+        
+        public void SetCameraView(float fov, float range)
+        {
+            this.cameraFOV = fov;
+            this.cameraRange = range;
         }
         public override void OnRender(IGraphics g)
         {
@@ -49,8 +58,8 @@ namespace MissionPlanner.Maps
             {
                 if (DisplayHeading)
                     g.DrawLine(new Pen(Color.Red, 2), 0.0f, 0.0f,
-                        (float) Math.Cos((heading - 90) * MathHelper.deg2rad) * length,
-                        (float) Math.Sin((heading - 90) * MathHelper.deg2rad) * length);
+                        (float)Math.Cos((heading - 90) * MathHelper.deg2rad) * length,
+                        (float)Math.Sin((heading - 90) * MathHelper.deg2rad) * length);
             }
             catch
             {
@@ -58,16 +67,16 @@ namespace MissionPlanner.Maps
 
             if (DisplayNavBearing)
                 g.DrawLine(new Pen(Color.Green, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
+                    (float)Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length,
+                    (float)Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
             if (DisplayCOG)
                 g.DrawLine(new Pen(Color.Black, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((cog - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((cog - 90) * MathHelper.deg2rad) * length);
+                    (float)Math.Cos((cog - 90) * MathHelper.deg2rad) * length,
+                    (float)Math.Sin((cog - 90) * MathHelper.deg2rad) * length);
             if (DisplayTarget)
                 g.DrawLine(new Pen(Color.Orange, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((target - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((target - 90) * MathHelper.deg2rad) * length);
+                    (float)Math.Cos((target - 90) * MathHelper.deg2rad) * length,
+                    (float)Math.Sin((target - 90) * MathHelper.deg2rad) * length);
             // anti NaN
             try
             {
@@ -80,17 +89,17 @@ namespace MissionPlanner.Maps
                              Overlay.Control.FromLocalToLatLng(Overlay.Control.Width, 0)) * 1000.0);
                     double m2pixelwidth = Overlay.Control.Width / width;
 
-                    float alpha = (float) (((desired_lead_dist * (float) m2pixelwidth) / radius) * MathHelper.rad2deg);
+                    float alpha = (float)(((desired_lead_dist * (float)m2pixelwidth) / radius) * MathHelper.rad2deg);
 
-                    var scaledradius = radius * (float) m2pixelwidth;
+                    var scaledradius = radius * (float)m2pixelwidth;
 
                     if (radius < -1 && alpha < -1)
                     {
                         // fixme 
 
-                        float p1 = (float) Math.Cos((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p1 = (float)Math.Cos((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        float p2 = (float) Math.Sin((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p2 = (float)Math.Sin((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
                         g.DrawArc(new Pen(Color.HotPink, 2), p1, p2, Math.Abs(scaledradius) * 2,
                             Math.Abs(scaledradius) * 2, cog, alpha);
@@ -100,9 +109,9 @@ namespace MissionPlanner.Maps
                     {
                         // correct
 
-                        float p1 = (float) Math.Cos((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p1 = (float)Math.Cos((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        float p2 = (float) Math.Sin((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p2 = (float)Math.Sin((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
                         g.DrawArc(new Pen(Color.HotPink, 2), -p1, -p2, scaledradius * 2, scaledradius * 2, cog - 180,
                             alpha);
@@ -120,6 +129,50 @@ namespace MissionPlanner.Maps
             catch
             {
             }
+            // DRAW CAMERA FOV — RIGHT HERE
+            if (this.showCameraView)
+            {
+                try
+                {
+                    double mapWidthMeters =
+                        Overlay.Control.MapProvider.Projection.GetDistance(
+                            Overlay.Control.FromLocalToLatLng(0, 0),
+                            Overlay.Control.FromLocalToLatLng(Overlay.Control.Width, 0)) * 1000.0;
+
+                    double metersToPixels = Overlay.Control.Width / mapWidthMeters;
+                    float rangePixels = (float)(cameraRange * metersToPixels);
+
+                    float fovRadians = cameraFOV * MathHelper.deg2rad;
+                    float halfFov = fovRadians / 2f;
+                    float headingRad = (heading - 90) * MathHelper.deg2rad; // GDI+ 0° is X-axis
+
+                    PointF p0 = new PointF(0, 0);
+                    PointF p1 = new PointF(
+                        (float)(Math.Cos(headingRad - halfFov) * rangePixels),
+                        (float)(Math.Sin(headingRad - halfFov) * rangePixels)
+                    );
+                    PointF p2 = new PointF(
+                        (float)(Math.Cos(headingRad + halfFov) * rangePixels),
+                        (float)(Math.Sin(headingRad + halfFov) * rangePixels)
+                    );
+
+                    PointF[] triangle = new PointF[] { p0, p1, p2 };
+
+                    using (SolidBrush fovBrush = new SolidBrush(Color.FromArgb(80, Color.Cyan)))
+                    {
+                        g.FillPolygon(fovBrush, triangle);
+                    }
+
+                    using (Pen outline = new Pen(Color.Cyan, 1))
+                    {
+                        g.DrawPolygon(outline, triangle);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine("Camera FOV draw failed: " + ex.Message);
+                }
+            }
 
             // 'which' variable simply selects different coloured plane icon/s from the resource library
             if (which == 0)
@@ -136,6 +189,8 @@ namespace MissionPlanner.Maps
                 g.DrawImageUnscaled(icon5, icon5.Width / -2, icon5.Height / -2);
             if (which == 6)
                 g.DrawImageUnscaled(icon6, icon6.Width / -2, icon6.Height / -2);
+
+
 
 
 

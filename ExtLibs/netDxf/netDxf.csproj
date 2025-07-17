@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <PackageReference Include="Font" Version="0.3.0.3" />
+    <PackageReference Include="SkiaSharp" Version="2.88.8" />
   </ItemGroup>
 
 

@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v2
         with:
-          submodules: true
+          submodules: true1`
           fetch-depth: 10
 
       - name: Cache multiple paths

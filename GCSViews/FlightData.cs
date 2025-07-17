@@ -6523,6 +6523,8 @@ namespace MissionPlanner.GCSViews
                     _gimbalVideoControl.VideoBoxContextMenu.Items.Add(gimbalVideoShowMiniMap);
                     _gimbalVideoControl.VideoBoxContextMenu.Items.Add(gimbalVideoSwapPosition);
                     _gimbalVideoControl.VideoBoxContextMenu.Items.Add(gimbalVideoClose);
+
+                    
                 }
 
                 return _gimbalVideoControl;
@@ -6545,8 +6547,9 @@ namespace MissionPlanner.GCSViews
                     Math.Min(width, (int)(height * aspectRatio)),
                     Math.Min(height, (int)(width / aspectRatio))
                 );
-                var x = splitContainer1.Panel2.Width - width - TRK_zoom.Width;
-                var y = splitContainer1.Panel2.Height - height;
+                //var x = splitContainer1.Panel2.Width - width - TRK_zoom.Width;
+                var x = 0 + TRK_zoom.Width;
+                var y = splitContainer1.Panel2.Height - height - 20;
                 _gimbalVideoControl.Location = new Point(x, y);
                 _gimbalVideoControl.Size = new Size(width, height);
             }
@@ -6554,8 +6557,10 @@ namespace MissionPlanner.GCSViews
             {
                 var width = (int)(splitContainer1.Panel2.Width * 0.3);
                 var height = (int)(splitContainer1.Panel2.Height * 0.3);
-                var x = splitContainer1.Panel2.Width - width;
-                var y = splitContainer1.Panel2.Height - height;
+
+                //var x = splitContainer1.Panel2.Width - width;
+                var x = 0;
+                var y = splitContainer1.Panel2.Height - height - 20;
                 gMapControl1.Location = new Point(x, y);
                 gMapControl1.Size = new Size(width, height);
             }

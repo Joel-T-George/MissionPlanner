@@ -16,6 +16,10 @@ namespace MissionPlanner.Controls
     {
 
         public string gstreamer_pipeline = "";
+        public string ip_tcp = "";
+
+        public int ip_tcp_port = 0;
+
         public VideoStreamSelector()
         {
             InitializeComponent();
@@ -42,6 +46,25 @@ namespace MissionPlanner.Controls
                 DialogResult = DialogResult.OK;
             }
             
+            Close();
+        }
+
+        private void but_tcp_launch_Click(object sender, EventArgs e)
+        {
+            if(txt_ip_tcp.Text != "" & txt_ip_tcp_port.Text != "" )
+            {
+                ip_tcp = txt_ip_tcp.Text;
+                if (!int.TryParse(txt_ip_tcp_port.Text, out ip_tcp_port))
+                {
+                    MessageBox.Show("Invalid TCP port. Please enter a valid number.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+
+               
+            }
+            DialogResult = DialogResult.Yes;
+
             Close();
         }
 
