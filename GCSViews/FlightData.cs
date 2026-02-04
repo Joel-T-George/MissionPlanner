@@ -720,6 +720,11 @@ namespace MissionPlanner.GCSViews
             TabListDisplay.Add(tabAuxFunction.Name, MainV2.DisplayConfiguration.displayAuxFunctionTab);
 
             TabListDisplay.Add(tabPayload.Name, MainV2.DisplayConfiguration.displayPayloadTab);
+                        
+            TabListDisplay.Add(tabExternalAHRS.Name, MainV2.DisplayConfiguration.displayExternalAHRSTab);
+            
+            TabListDisplay.Add(tabMissileControl.Name, MainV2.DisplayConfiguration.displayMissileControlTab);
+
         }
 
         private void loadTabControlActions()
@@ -3272,6 +3277,21 @@ namespace MissionPlanner.GCSViews
             PrearmStatus frm = new PrearmStatus();
             frm.RestoreStartupLocation();
             frm.WindowState = FormWindowState.Normal;
+            frm.FormClosed += (a, e2) => frm.SaveStartupLocation();
+            frm.TopMost = true;
+            frm.Show();
+        }
+
+         private void hud1_eahrsclick(object sender, EventArgs e)
+        {
+            double eahrsType = -1;
+            if (MainV2.comPort.MAV.param.ContainsKey("EAHRS_TYPE"))
+            {
+                eahrsType = MainV2.comPort.MAV.param["EAHRS_TYPE"].Value;
+            }
+
+            EAHRSStatus frm = new EAHRSStatus(eahrsType);
+            frm.RestoreStartupLocation();
             frm.FormClosed += (a, e2) => frm.SaveStartupLocation();
             frm.TopMost = true;
             frm.Show();

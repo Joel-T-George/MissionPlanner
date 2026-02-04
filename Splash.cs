@@ -12,7 +12,7 @@ namespace MissionPlanner
 
             string strVersion = typeof(Splash).GetType().Assembly.GetName().Version.ToString();
 
-            TXT_version.Text = "Version: " + Application.ProductVersion; // +" Build " + strVersion;
+            // TXT_version.Text = "Version: " + Application.ProductVersion; // +" Build " + strVersion;
 
             Console.WriteLine(strVersion);
 
@@ -25,5 +25,24 @@ namespace MissionPlanner
 
             Console.WriteLine("Splash .ctor");
         }
+        private void BtnLogin_Click(object sender, EventArgs e)
+        {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text.Trim();
+
+            if (username == "admin" && password == "1234")
+            {
+                // MessageBox.Show("Login Successful!", "Mission Planner", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.Close(); // continue to main program
+            }
+            else
+            {
+                
+                txtPassword.Clear();
+                txtPassword.Focus();
+            }
+        }
+
+
     }
 }

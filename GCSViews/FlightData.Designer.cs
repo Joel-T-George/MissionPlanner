@@ -189,6 +189,10 @@ namespace MissionPlanner.GCSViews
             this.but_bintolog = new MissionPlanner.Controls.MyButton();
             this.but_dflogtokml = new MissionPlanner.Controls.MyButton();
             this.BUT_loganalysis = new MissionPlanner.Controls.MyButton();
+            this.tabExternalAHRS = new System.Windows.Forms.TabPage();
+            this.tabMissileControl =  new System.Windows.Forms.TabPage();
+            this.eahrsControl1 = new MissionPlanner.Controls.EAHRSControl();
+
             this.panel_persistent = new System.Windows.Forms.Panel();
             this.tableMap = new System.Windows.Forms.TableLayoutPanel();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
@@ -283,6 +287,8 @@ namespace MissionPlanner.GCSViews
             this.panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.tracklog)).BeginInit();
             this.tablogbrowse.SuspendLayout();
+            this.tabExternalAHRS.SuspendLayout();
+
             this.tableLayoutPanel2.SuspendLayout();
             this.tableMap.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
@@ -362,6 +368,7 @@ namespace MissionPlanner.GCSViews
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("datetime", this.bindingSourceHud, "datetime", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("disttowp", this.bindingSourceHud, "wp_dist", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("ekfstatus", this.bindingSourceHud, "ekfstatus", true));
+            this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("eahrsstatus", this.bindingSourceHud, "eahrsStatus", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("failsafe", this.bindingSourceHud, "failsafe", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("gpsfix", this.bindingSourceHud, "gpsstatus", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("gpsfix2", this.bindingSourceHud, "gpsstatus2", true));
@@ -402,6 +409,7 @@ namespace MissionPlanner.GCSViews
             this.hud1.disttowp = 0F;
             this.hud1.distunit = null;
             resources.ApplyResources(this.hud1, "hud1");
+            this.hud1.eahrsstatus = ((uint)(0u));
             this.hud1.ekfstatus = 0F;
             this.hud1.failsafe = false;
             this.hud1.gpsfix = 0F;
@@ -448,6 +456,7 @@ namespace MissionPlanner.GCSViews
             this.hud1.ekfclick += new System.EventHandler(this.hud1_ekfclick);
             this.hud1.vibeclick += new System.EventHandler(this.hud1_vibeclick);
             this.hud1.prearmclick += new System.EventHandler(this.hud1_prearmclick);
+            this.hud1.eahrsclick += new System.EventHandler(this.hud1_eahrsclick);
             this.hud1.Load += new System.EventHandler(this.hud1_Load);
             this.hud1.DoubleClick += new System.EventHandler(this.hud1_DoubleClick);
             this.hud1.Resize += new System.EventHandler(this.hud1_Resize);
@@ -605,6 +614,7 @@ namespace MissionPlanner.GCSViews
             this.tabControlactions.Controls.Add(this.tabPayload);
             this.tabControlactions.Controls.Add(this.tabTLogs);
             this.tabControlactions.Controls.Add(this.tablogbrowse);
+            this.tabControlactions.Controls.Add(this.tabExternalAHRS);
             resources.ApplyResources(this.tabControlactions, "tabControlactions");
             this.tabControlactions.Name = "tabControlactions";
             this.tabControlactions.SelectedIndex = 0;
@@ -2459,6 +2469,20 @@ namespace MissionPlanner.GCSViews
             this.BUT_loganalysis.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
             this.BUT_loganalysis.UseVisualStyleBackColor = true;
             this.BUT_loganalysis.Click += new System.EventHandler(this.BUT_loganalysis_Click);
+            
+              // 
+            // tabExternalAHRS
+            //
+            resources.ApplyResources(this.tabExternalAHRS, "tabExternalAHRS");
+            this.tabExternalAHRS.Controls.Add(this.eahrsControl1);
+            this.tabExternalAHRS.Name = "tabExternalAHRS";
+            this.tabExternalAHRS.UseVisualStyleBackColor = true;
+            // 
+            // eahrsControl1
+            //
+            resources.ApplyResources(this.eahrsControl1, "eahrsControl1");
+            this.eahrsControl1.Name = "eahrsControl1";
+
             // 
             // panel_persistent
             // 
@@ -2958,9 +2982,13 @@ namespace MissionPlanner.GCSViews
             this.panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.tracklog)).EndInit();
             this.tablogbrowse.ResumeLayout(false);
+            this.tabExternalAHRS.ResumeLayout(false);
+
             this.tableLayoutPanel2.ResumeLayout(false);
             this.tableMap.ResumeLayout(false);
             this.tableMap.PerformLayout();
+            this.tabMissileControl.ResumeLayout(false);
+
             this.splitContainer1.Panel1.ResumeLayout(false);
             this.splitContainer1.Panel2.ResumeLayout(false);
             this.splitContainer1.Panel2.PerformLayout();
@@ -3210,5 +3238,10 @@ namespace MissionPlanner.GCSViews
         private ToolStripMenuItem gimbalVideoFullSizedToolStripMenuItem;
         private ToolStripMenuItem gimbalVideoMiniToolStripMenuItem;
         private ToolStripMenuItem gimbalVideoPopOutToolStripMenuItem;
+
+        public System.Windows.Forms.TabPage tabExternalAHRS;
+        public System.Windows.Forms.TabPage tabMissileControl;
+        
+        private Controls.EAHRSControl eahrsControl1;
     }
 }

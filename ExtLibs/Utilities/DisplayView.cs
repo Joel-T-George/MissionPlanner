@@ -63,6 +63,10 @@ namespace MissionPlanner.Utilities
         public Boolean displayAuxFunctionTab { get; set; }
         public Boolean displayPayloadTab { get; set; }
 
+        public Boolean displayExternalAHRSTab { get; set; }
+
+        public Boolean displayMissileControlTab { get; set; }
+
         //flight plan
         public Boolean displayRallyPointsMenu { get; set; }
         public Boolean displayGeoFenceMenu { get; set; }
@@ -157,6 +161,8 @@ namespace MissionPlanner.Utilities
             displayTransponderTab = true;
             displayAuxFunctionTab = true;
             displayPayloadTab = true;
+            displayExternalAHRSTab = true;
+            displayMissileControlTab =true;
 
             //flight plan
             displayRallyPointsMenu = true;
@@ -290,6 +296,8 @@ namespace MissionPlanner.Utilities
                 displayTransponderTab = true,
                 displayAuxFunctionTab = true,
                 displayPayloadTab = true,
+                displayExternalAHRSTab = true,
+                displayMissileControlTab =true,
 
                 //flight plan
                 displayRallyPointsMenu = true,
@@ -377,6 +385,8 @@ namespace MissionPlanner.Utilities
                 displayTransponderTab = true,
                 displayAuxFunctionTab = true,
                 displayPayloadTab = true,
+                displayExternalAHRSTab = true,
+                displayMissileControlTab =true,
 
                 //flight plan
                 displayRallyPointsMenu = true,
